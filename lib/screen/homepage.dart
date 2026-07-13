@@ -187,6 +187,8 @@ class _HomePageState extends State<HomePage> {
 
   AppBar appBar() {
     return AppBar(
+      automaticallyImplyLeading: false,
+      leading: SizedBox.shrink(),
       backgroundColor: const Color.fromARGB(255, 34, 114, 43),
       elevation: 0,
       title: const Text(
@@ -234,7 +236,7 @@ class _HomePageState extends State<HomePage> {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const LoginScreen(),
+                            builder: (context) => const LoginScreen(isRegister: false),
                           ),
                         );
                       },
@@ -251,7 +253,7 @@ class _HomePageState extends State<HomePage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const LoginScreen(),
+                  builder: (context) => const LoginScreen(isRegister: false),
                 ),
               );
             }

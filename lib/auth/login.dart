@@ -3,9 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:diagnosa_cabai_1/screen/homepage.dart';
+import 'package:diagnosa_cabai_1/constants/app_colors.dart';
+import 'package:diagnosa_cabai_1/auth/registrasi.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final bool isRegister;
+
+  const LoginScreen({super.key, required this.isRegister});
 
   @override
   State<LoginScreen> createState() => _LoginPageState();
@@ -30,7 +34,7 @@ class _LoginPageState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bglight,
+      backgroundColor: AppColors.bgLight,
       body: Stack(
         children: [
           SafeArea(
@@ -43,35 +47,35 @@ class _LoginPageState extends State<LoginScreen> {
                     child: Column(
                       children: [
                         _LoginHeader(
-                          darkColor: _darktextcolor,
-                          bodyColor: _lighttextcolor,
+                          darkColor: AppColors.darkTextColor,
+                          bodyColor: AppColors.lightTextColor,
                         ),
                         const SizedBox(height: 48),
                         _LoginForms(
-                          darkColor: _darktextcolor,
-                          bodyColor: _lighttextcolor,
-                          borderColor: _bordercolor,
-                          primaryColor: _primaryColor,
-                          buttonColor: _buttonColor,
+                          darkColor: AppColors.darkTextColor,
+                          bodyColor: AppColors.lightTextColor,
+                          borderColor: AppColors.borderColor,
+                          primaryColor: AppColors.primaryColor,
+                          buttonColor: AppColors.buttonColor,
                           isPasswordVisible: _isPasswordVisible,
                         ),
                         const SizedBox(height: 30),
                         _LoginButton(buttonColor: _buttonColor),
                         const SizedBox(height: 20),
                         _SocialMediaLog(
-                          textColor: _darktextcolor,
-                          bodycolor: _lighttextcolor,
-                          borderColor: _bordercolor,
-                          primarycolor: _primaryColor,
-                          buttoncolor: _buttonColor,
+                          textColor: AppColors.darkTextColor,
+                          bodycolor: AppColors.lightTextColor,
+                          borderColor: AppColors.borderColor,
+                          primarycolor: AppColors.primaryColor,
+                          buttoncolor: AppColors.buttonColor,
                         ),
                         const SizedBox(height: 20),
                         _FooterWidget(
-                          bodycolor: _lighttextcolor,
-                          textColor: _textcolor,
-                          borderColor: _bordercolor,
-                          primarycolor: _primaryColor,
-                          buttoncolor: _buttonColor,
+                          bodycolor: AppColors.lightTextColor,
+                          textColor: AppColors.textColor,
+                          borderColor: AppColors.borderColor,
+                          primarycolor: AppColors.primaryColor,
+                          buttoncolor: AppColors.buttonColor,
                         ),
                       ],
                     ),
@@ -337,7 +341,10 @@ class _FooterWidget extends StatelessWidget {
       children: [
         Text("Registrasi", style: TextStyle(color: bodycolor)),
         TextButton(
-          onPressed: () {},
+          onPressed: () {
+            Navigator.pushReplacement(context, 
+            MaterialPageRoute(builder: (context) => const RegistrasiScreen()));
+          },
           child: Text(
             "Buat Akun Baru",
             style: TextStyle(
