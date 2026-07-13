@@ -191,15 +191,19 @@ class _HomePageState extends State<HomePage> {
       leading: SizedBox.shrink(),
       backgroundColor: const Color.fromARGB(255, 34, 114, 43),
       elevation: 0,
-      title: const Text(
-        "Pakar Cabai",
-        style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
+      title: const Padding(
+        padding: const EdgeInsets.only(left:0),
+        child: Text(
+          "Pakar Cabai",
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
         ),
+        // textAlign: TextAlign.left,
       ),
-
+      // centerTitle: false,
       actions: [
         IconButton(
           icon: Icon(Icons.notifications, color: Colors.white),

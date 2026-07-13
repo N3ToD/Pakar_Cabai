@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'screen/homepage.dart';
 // ignore: unused_import
 import 'auth/login.dart';
+// ignore: unused_import
+import 'splash_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -18,7 +20,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Flutter Demo',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-      home: const HomePage(),
+      home: const SplashScreen(),
     );
   }
 }
