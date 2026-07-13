@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/framework.dart';
 import 'package:diagnosa_cabai_1/constants/app_colors.dart';
 import 'package:diagnosa_cabai_1/auth/login.dart';
-
+import 'package:diagnosa_cabai_1/auth/auth_service.dart';
 
 class RegistrasiScreen extends StatefulWidget {
   const RegistrasiScreen({super.key});
@@ -13,6 +12,58 @@ class RegistrasiScreen extends StatefulWidget {
 
 class _RegistrasiScreenState extends State<RegistrasiScreen> {
   bool isPasswordVisible = false;
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleRegister() async {
+    final username = _usernameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    final message = await AuthService.registerUser(
+      username: username,
+      email: email,
+      password: password,
+    );
+
+    if (message != null) {
+      setState(() {
+        _errorMessage = message;
+      });
+      return;
+    }
+
+    setState(() {
+      _errorMessage = null;
+    });
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Registrasi berhasil. Silakan login.')),
+    );
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LoginScreen(isRegister: false),
+      ),
+    );
+  }
+
+  void _togglePassword() {
+    setState(() {
+      isPasswordVisible = !isPasswordVisible;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +92,28 @@ class _RegistrasiScreenState extends State<RegistrasiScreen> {
                           primaryColor: AppColors.primaryColor,
                           buttonColor: AppColors.buttonColor,
                           isPasswordVisible: isPasswordVisible,
+                          usernameController: _usernameController,
+                          emailController: _emailController,
+                          passwordController: _passwordController,
+                          onTogglePassword: _togglePassword,
                         ),
                         const SizedBox(height: 30),
-                        _RegisterButton(buttonColor: AppColors.buttonColor),
+                        if (_errorMessage != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              _errorMessage!,
+                              style: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        _RegisterButton(
+                          buttonColor: AppColors.buttonColor,
+                          onPressed: _handleRegister,
+                        ),
                         const SizedBox(height: 20),
                         _FooterWidget(
                           bodycolor: AppColors.lightTextColor,
@@ -103,6 +173,11 @@ class _RegisterHeader extends StatelessWidget {
 class _RegisterForms extends StatelessWidget {
   final Color darkColor, bodyColor, borderColor, primaryColor, buttonColor;
   final bool isPasswordVisible;
+  final TextEditingController usernameController;
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+  final VoidCallback onTogglePassword;
+
   const _RegisterForms({
     required this.darkColor,
     required this.bodyColor,
@@ -110,6 +185,10 @@ class _RegisterForms extends StatelessWidget {
     required this.primaryColor,
     required this.buttonColor,
     required this.isPasswordVisible,
+    required this.usernameController,
+    required this.emailController,
+    required this.passwordController,
+    required this.onTogglePassword,
   });
 
   @override
@@ -118,18 +197,27 @@ class _RegisterForms extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _label("Username"),
-        _inputFields(Icons.person_outline_rounded, "Name"),
+        _inputFields(
+          Icons.person_outline_rounded,
+          "Name",
+          controller: usernameController,
+        ),
         const SizedBox(height: 25),
         _label("Email Address"),
-        _inputFields(Icons.email_outlined, "Email"),
+        _inputFields(
+          Icons.email_outlined,
+          "Email",
+          controller: emailController,
+        ),
         const SizedBox(height: 25),
         _label("Password"),
         _inputFields(
           Icons.lock_open_rounded,
           "Password",
+          controller: passwordController,
           isPassword: true,
           suffix: IconButton(
-            onPressed: () {},
+            onPressed: onTogglePassword,
             icon: Icon(
               isPasswordVisible
                   ? Icons.visibility_rounded
@@ -161,10 +249,12 @@ class _RegisterForms extends StatelessWidget {
     String hint, {
     bool isPassword = false,
     Widget? suffix,
+    TextEditingController? controller,
   }) {
     return Container(
       // ignore: sort_child_properties_last
       child: TextField(
+        controller: controller,
         obscureText: isPassword && !isPasswordVisible,
         style: TextStyle(color: darkColor, fontWeight: FontWeight.w600),
         decoration: InputDecoration(
@@ -233,7 +323,8 @@ class _FooterWidget extends StatelessWidget {
 
 class _RegisterButton extends StatelessWidget {
   final Color buttonColor;
-  const _RegisterButton({required this.buttonColor});
+  final VoidCallback onPressed;
+  const _RegisterButton({required this.buttonColor, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -249,14 +340,7 @@ class _RegisterButton extends StatelessWidget {
           ),
           elevation: 1,
         ),
-        onPressed: () {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const LoginScreen(isRegister: true),
-            ),
-          );
-        },
+        onPressed: onPressed,
         child: const Text(
           "Register",
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
