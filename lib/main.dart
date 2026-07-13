@@ -11,6 +11,8 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
+  
+  
   const MyApp({super.key});
 
   // This widget is the root of your application.
@@ -21,6 +23,10 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
       home: const SplashScreen(),
+      routes:{
+        '/login': (context) => const LoginScreen(isRegister: false ),
+        '/home': (context) => const HomePage(isLoggedIn: true),
+      },
     );
   }
 }

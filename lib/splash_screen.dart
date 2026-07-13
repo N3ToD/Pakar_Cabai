@@ -8,27 +8,13 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
+class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
-
-    Timer(const Duration(seconds: 2), () {
+    Timer(const Duration(seconds: 3), () {
       Navigator.pushReplacementNamed(context, '/login');
     });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   @override
@@ -38,21 +24,18 @@ class _SplashScreenState extends State<SplashScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RotationTransition(
-              turns: _controller,
-              child: Image.asset(
-                '../assets/img/cabe_pedes_hah.png',
-                width: 200,
-                height: 200,
-              ),
+              Image.asset(
+              '../assets/img/cabe_pedes_hah.png',
+              width: 300,
+              height: 300,
             ),
-            const SizedBox(height: 20),
-            const Text(
-              'Pakar Cabai',
+            SizedBox( height: 20,),
+            Text(
+              'Pakar Cabai ',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 28,
                 fontWeight: FontWeight.bold,
-                color: Color.fromARGB(255, 17, 17, 17),
+                color: const Color.fromARGB(255, 8, 8, 8),
               ),
             ),
           ],
