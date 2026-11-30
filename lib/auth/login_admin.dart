@@ -19,14 +19,43 @@ class _LoginAdminState extends State<LoginAdmin> {
             child: Column(
               children: [
                 Expanded(
-                  child: Center(
-                    child: Text(
-                      widget.isRegister ? 'Register Admin' : 'Login Admin',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  child: SingleChildScrollView(
+                    physics: BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      children: [
+                        _LoginHeader(
+                          darkColor: AppColors.darkTextColor,
+                          bodyColor: AppColors.lightTextColor,
+                        ),
+                        const SizedBox(height: 48),
+                        _LoginForms(
+                          darkColor: AppColors.darkTextColor,
+                          bodyColor: AppColors.lightTextColor,
+                          borderColor: AppColors.borderColor,
+                          primaryColor: AppColors.primaryColor,
+                          buttonColor: AppColors.buttonColor,
+                          isPasswordVisible: _isPasswordVisible,
+                        ),
+                        const SizedBox(height: 30),
+                        _LoginButton(buttonColor: _buttonColor),
+                        const SizedBox(height: 20),
+                        _SocialMediaLog(
+                          textColor: AppColors.darkTextColor,
+                          bodycolor: AppColors.lightTextColor,
+                          borderColor: AppColors.borderColor,
+                          primarycolor: AppColors.primaryColor,
+                          buttoncolor: AppColors.buttonColor,
+                        ),
+                        const SizedBox(height: 20),
+                        _FooterWidget(
+                          bodycolor: AppColors.lightTextColor,
+                          textColor: AppColors.textColor,
+                          borderColor: AppColors.borderColor,
+                          primarycolor: AppColors.primaryColor,
+                          buttoncolor: AppColors.buttonColor,
+                        ),
+                      ],
                     ),
                   ),
                 ),
