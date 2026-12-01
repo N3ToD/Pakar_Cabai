@@ -192,7 +192,7 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: const Color.fromARGB(255, 34, 114, 43),
       elevation: 0,
       title: const Padding(
-        padding: const EdgeInsets.only(left:0),
+        padding: EdgeInsets.only(left:0),
         child: Text(
           "Pakar Cabai",
           style: TextStyle(

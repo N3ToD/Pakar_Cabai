@@ -150,7 +150,7 @@ class _RegisterForms extends StatelessWidget {
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w700,
-        color: bodyColor.withOpacity(0.8),
+        color: bodyColor.withValues(alpha: 0.8),
         letterSpacing: 1.2,
       ),
     ),
@@ -169,7 +169,7 @@ class _RegisterForms extends StatelessWidget {
         style: TextStyle(color: darkColor, fontWeight: FontWeight.w600),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(color: bodyColor.withOpacity(0.4), fontSize: 15),
+          hintStyle: TextStyle(color: bodyColor.withValues(alpha: 0.4), fontSize: 15),
           prefixIcon: Icon(icon, color: primaryColor, size: 22),
           suffixIcon: suffix,
           border: InputBorder.none,
@@ -183,7 +183,7 @@ class _RegisterForms extends StatelessWidget {
         border: Border.all(color: borderColor, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: darkColor.withOpacity(0.03),
+            color: darkColor.withValues(alpha: 0.03),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
