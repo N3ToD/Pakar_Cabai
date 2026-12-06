@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:diagnosa_cabai_1/screen/homepage.dart';
 import 'package:diagnosa_cabai_1/constants/app_colors.dart';
 import 'package:diagnosa_cabai_1/auth/registrasi.dart';
+import 'package:diagnosa_cabai_1/auth/login_admin.dart';
 
 class LoginScreen extends StatefulWidget {
   final bool isRegister;
@@ -278,22 +279,42 @@ class _SocialMediaLog extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        Row(children: [_tile("Google", "assets/img/Google__G__logo.svg")]),
+        Row(
+          children: [
+            _tile(context, "Admin Login", "assets/img/Google__G__logo.svg"),
+          ],
+        ),
         const SizedBox(height: 24),
-        Row(children: [_tile("Guest", "assets/img/person-outline.svg")]),
       ],
     );
   }
 
-  Widget _tile(String label, String? imageUrl, {IconData? icon}) {
+  Widget _tile(
+    BuildContext context,
+    String label,
+    String? imageUrl, {
+    IconData? icon,
+  }) {
     return Expanded(
-      child: Container(
-        height: 50,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: 1.5),
+      child: TextButton(
+        style: TextButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: textColor,
+          minimumSize: const Size.fromHeight(50),
+          padding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: borderColor, width: 1.5),
+          ),
         ),
+        onPressed: () {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AdminLoginScreen(isRegister: false),
+            ),
+          );
+        },
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -342,8 +363,10 @@ class _FooterWidget extends StatelessWidget {
         Text("Registrasi", style: TextStyle(color: bodycolor)),
         TextButton(
           onPressed: () {
-            Navigator.pushReplacement(context, 
-            MaterialPageRoute(builder: (context) => const RegistrasiScreen()));
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const RegistrasiScreen()),
+            );
           },
           child: Text(
             "Buat Akun Baru",

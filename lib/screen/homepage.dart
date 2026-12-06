@@ -1,6 +1,8 @@
 import "package:diagnosa_cabai_1/screen/diagnosa_page.dart";
 import "package:diagnosa_cabai_1/auth/login.dart";
 import "package:flutter/material.dart";
+import "package:diagnosa_cabai_1/screen/user_profile.dart";
+import "package:diagnosa_cabai_1/screen/history_diagnosa.dart";
 
 // 1. Ubah menjadi StatefulWidget
 class HomePage extends StatefulWidget {
@@ -132,6 +134,19 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
+            // -- Headline News --
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("Headline News"),
+                  const SizedBox(height: 12),
+                  Image.network('https://picsum.photos/250?image=9'),
+                  // Kartu/list berita di sini
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -153,10 +168,20 @@ class _HomePageState extends State<HomePage> {
         onTap: (index) {
           if (index == 1) {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => const DiagnosaScreen()),
+              MaterialPageRoute(
+                builder: (context) => const HistoryDiagnosaScreen(),
+              ),
             );
+            return;
           }
-          // 3. setState sekarang bisa berjalan karena ini StatefulWidget
+
+          if (index == 2) {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const UserProfilePage()),
+            );
+            return;
+          }
+
           setState(() {
             _selectedIndex = index;
           });
@@ -170,9 +195,9 @@ class _HomePageState extends State<HomePage> {
             label: "Beranda",
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.library_books_outlined),
-            activeIcon: Icon(Icons.library_books),
-            label: "Diagnosa",
+            icon: Icon(Icons.history_outlined),
+            activeIcon: Icon(Icons.history),
+            label: "Riwayat",
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
@@ -192,7 +217,7 @@ class _HomePageState extends State<HomePage> {
       backgroundColor: const Color.fromARGB(255, 34, 114, 43),
       elevation: 0,
       title: const Padding(
-        padding: EdgeInsets.only(left:0),
+        padding: EdgeInsets.only(left: 0),
         child: Text(
           "Pakar Cabai",
           style: TextStyle(
@@ -240,7 +265,8 @@ class _HomePageState extends State<HomePage> {
                         Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const LoginScreen(isRegister: false),
+                            builder: (context) =>
+                                const LoginScreen(isRegister: false),
                           ),
                         );
                       },
