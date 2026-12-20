@@ -1,12 +1,12 @@
 <?php
 //auth login ke DB
-$host = "localhost";
-$user = "root";
-$password = "";
-$database = "db_diagnosacabai";
+$dbHost = "localhost";
+$dbUser = "root";
+$dbPassword = "";
+$dbName = "db_diagnosacabai_cf";
 
 //koneksi ke DB
-$conn = mysqli_connect($host, $user, $password, $database);
+$conn = mysqli_connect($dbHost, $dbUser, $dbPassword, $dbName);
 
 //cek koneksi
 if (!$conn) {

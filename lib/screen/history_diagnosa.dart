@@ -1,77 +1,102 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:diagnosa_cabai_1/constants/app_colors.dart';
+import 'package:diagnosa_cabai_1/constants/api_config.dart';
 
-class HistoryDiagnosaScreen extends StatelessWidget {
+class HistoryDiagnosaScreen extends StatefulWidget {
   const HistoryDiagnosaScreen({super.key});
 
-  static const _historyByDate = [
-    _HistoryDateGroup(
-      date: '6 Desember 2026',
-      blocks: [
-        _HistoryBlock(
-          name: 'Blok A-01',
-          records: [
-            _HistoryRecord(
-              time: '09.15',
-              result: 'Antraknosa (Busuk Buah)',
-              confidence: 85,
+  @override
+  State<HistoryDiagnosaScreen> createState() => _HistoryDiagnosaScreenState();
+}
+
+class _HistoryDiagnosaScreenState extends State<HistoryDiagnosaScreen> {
+  List<_HistoryDateGroup> _historyByDate = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getInt('id_user');
+      if (userId == null || userId <= 0) {
+        throw Exception('Sesi pengguna tidak ditemukan.');
+      }
+
+      final response = await http
+          .get(apiUri('user_data.php?user_id=$userId'))
+          .timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'success') {
+        throw Exception(
+          decoded is Map ? decoded['message'] : 'Gagal memuat riwayat.',
+        );
+      }
+
+      final history = <_HistoryDateGroup>[];
+      if (decoded['history'] is List) {
+        for (final dateItem in decoded['history'] as List) {
+          if (dateItem is! Map) continue;
+          final blocks = <_HistoryBlock>[];
+          if (dateItem['blocks'] is List) {
+            for (final blockItem in dateItem['blocks'] as List) {
+              if (blockItem is! Map) continue;
+              final records = <_HistoryRecord>[];
+              if (blockItem['records'] is List) {
+                for (final recordItem in blockItem['records'] as List) {
+                  if (recordItem is! Map) continue;
+                  records.add(
+                    _HistoryRecord(
+                      time: recordItem['time']?.toString() ?? '-',
+                      result: recordItem['result']?.toString() ?? '-',
+                      confidence:
+                          (recordItem['confidence'] as num?)?.toInt() ?? 0,
+                    ),
+                  );
+                }
+              }
+              blocks.add(
+                _HistoryBlock(
+                  name: blockItem['name']?.toString() ?? '-',
+                  records: records,
+                ),
+              );
+            }
+          }
+          history.add(
+            _HistoryDateGroup(
+              date: dateItem['date']?.toString() ?? '-',
+              blocks: blocks,
             ),
-          ],
+          );
+        }
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _historyByDate = history;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
         ),
-        _HistoryBlock(
-          name: 'Blok B-02',
-          records: [
-            _HistoryRecord(
-              time: '08.40',
-              result: 'Bercak Daun Cercospora',
-              confidence: 72,
-            ),
-          ],
-        ),
-      ],
-    ),
-    _HistoryDateGroup(
-      date: '5 Desember 2026',
-      blocks: [
-        _HistoryBlock(
-          name: 'Blok A-01',
-          records: [
-            _HistoryRecord(
-              time: '14.20',
-              result: 'Antraknosa (Busuk Buah)',
-              confidence: 91,
-            ),
-          ],
-        ),
-        _HistoryBlock(
-          name: 'Blok C-03',
-          records: [
-            _HistoryRecord(
-              time: '10.05',
-              result: 'Layu Fusarium',
-              confidence: 78,
-            ),
-          ],
-        ),
-      ],
-    ),
-    _HistoryDateGroup(
-      date: '3 Desember 2026',
-      blocks: [
-        _HistoryBlock(
-          name: 'Blok B-02',
-          records: [
-            _HistoryRecord(
-              time: '11.30',
-              result: 'Bercak Daun Cercospora',
-              confidence: 80,
-            ),
-          ],
-        ),
-      ],
-    ),
-  ];
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,23 +107,30 @@ class HistoryDiagnosaScreen extends StatelessWidget {
         backgroundColor: AppColors.primaryColor,
         foregroundColor: Colors.white,
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        itemCount: _historyByDate.length + 1,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return const _StaticDataNotice();
-          }
-
-          return _DateHistorySection(group: _historyByDate[index - 1]);
-        },
-      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadHistory,
+              child: _historyByDate.isEmpty
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(20),
+                      children: const [_EmptyHistoryNotice()],
+                    )
+                  : ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                      itemCount: _historyByDate.length,
+                      itemBuilder: (context, index) =>
+                          _DateHistorySection(group: _historyByDate[index]),
+                    ),
+            ),
     );
   }
 }
 
-class _StaticDataNotice extends StatelessWidget {
-  const _StaticDataNotice();
+class _EmptyHistoryNotice extends StatelessWidget {
+  const _EmptyHistoryNotice();
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +148,7 @@ class _StaticDataNotice extends StatelessWidget {
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Data berikut masih contoh. Riwayat akan terisi dari hasil diagnosis setelah penyimpanan data diterapkan.',
+              'Belum ada riwayat diagnosa. Hasil diagnosa yang sudah diselesaikan akan tampil di sini.',
               style: TextStyle(fontSize: 13, height: 1.4),
             ),
           ),
